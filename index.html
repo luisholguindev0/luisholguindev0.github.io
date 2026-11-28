@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luis Holguin — AI Operations &amp; Workflow Systems Builder</title>
+  <meta name="description" content="I build production internal AI tools, inbox-to-ops command centers, and real-time operational workspaces with deterministic guardrails and real tests." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090d14;
+      --surface: #111827;
+      --surface-2: #161f31;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #34d399;
+      --radius: 12px;
+      --max: 980px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 13, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand span { color: var(--accent); }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+    }
+    .nav-right a { color: var(--muted); }
+    .nav-right a:hover { color: var(--text); text-decoration: none; }
+    .lang-btn {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Hero */
+    .hero { padding: 84px 0 64px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.09);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 50px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 820px;
+      margin-bottom: 20px;
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 700px;
+      margin-bottom: 32px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #06101c;
+    }
+    .btn-primary:hover { filter: brightness(1.08); text-decoration: none; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover { border-color: var(--accent); text-decoration: none; }
+
+    /* Metrics Strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .metric-lbl { font-size: 13px; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 64px 0; border-top: 1px solid var(--border); }
+    .section-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: clamp(24px, 3.2vw, 32px);
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+    .section-sub {
+      color: var(--muted);
+      max-width: 680px;
+      margin-bottom: 36px;
+      font-size: 16px;
+    }
+
+    /* Case Studies */
+    .case {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 28px;
+    }
+    .case-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .case h3 { font-size: 22px; letter-spacing: -0.02em; }
+    .pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .case p { color: var(--muted); margin-bottom: 18px; }
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+    .fact {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+    }
+    .fact strong { display: block; color: var(--text); margin-bottom: 4px; }
+    .fact span { color: var(--muted); }
+    .screens {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .screen-frame {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .screen-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .screen-cap {
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Engineering Principles */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .rule-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .rule-card h3 { font-size: 16px; margin-bottom: 8px; }
+    .rule-card p { font-size: 14px; color: var(--muted); }
+
+    /* Offers */
+    .offers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .offer {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .offer h3 { font-size: 20px; margin-bottom: 8px; }
+    .offer-price {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: var(--green);
+      margin-bottom: 14px;
+    }
+    .offer p { font-size: 14.5px; color: var(--muted); margin-bottom: 16px; }
+    .offer ul { list-style: none; margin-bottom: 22px; }
+    .offer li {
+      font-size: 14px;
+      color: var(--text);
+      padding: 5px 0;
+      padding-left: 18px;
+      position: relative;
+    }
+    .offer li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0 60px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .links { display: flex; gap: 20px; flex-wrap: wrap; }
+
+    [data-lang="es"] { display: none; }
+    body.es [data-lang="en"] { display: none; }
+    body.es [data-lang="es"] { display: block; }
+    body.es span[data-lang="es"], body.es a[data-lang="es"] { display: inline; }
+
+    @media (max-width: 640px) {
+      .nav-right a.hide-sm { display: none; }
+      .case { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">luis<span>.</span>holguin</div>
+      <div class="nav-right">
+        <a href="#work" class="hide-sm"><span data-lang="en">Work</span><span data-lang="es">Proyectos</span></a>
+        <a href="#principles" class="hide-sm"><span data-lang="en">Principles</span><span data-lang="es">Principios</span></a>
+        <a href="#hire" class="hide-sm"><span data-lang="en">Work With Me</span><span data-lang="es">Servicios</span></a>
+        <button class="lang-btn" id="langToggle" type="button">ES</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="eyebrow">
+        <span class="dot"></span>
+        <span data-lang="en">Available for fixed-scope builds &amp; remote AI engineering roles · US Central Time</span>
+        <span data-lang="es">Disponible para proyectos a precio fijo y roles remotos de ingeniería AI · Zona horaria US Central</span>
+      </div>
+
+      <h1 data-lang="en">I build production AI operations tools for teams drowning in emails, PDFs, and spreadsheets.</h1>
+      <h1 data-lang="es">Construyo herramientas AI de producción para equipos ahogados en correos, PDFs y hojas de cálculo.</h1>
+
+      <p class="lead" data-lang="en">
+        Not toy chatbots. Deterministic internal systems paired with targeted AI — with real automated tests, audit logs, and human-in-the-loop approval built from real US freight &amp; logistics operations.
+      </p>
+      <p class="lead" data-lang="es">
+        No chatbots de juguete. Sistemas internos deterministas combinados con AI precisa — con pruebas automatizadas reales, registros de auditoría y aprobación humana, construidos desde operaciones reales de logística en EE. UU.
+      </p>
+
+      <div class="cta-row">
+        <a href="#hire" class="btn btn-primary">
+          <span data-lang="en">Send me your messiest workflow</span>
+          <span data-lang="es">Cuéntame tu flujo más caótico</span>
+        </a>
+        <a href="#work" class="btn btn-secondary">
+          <span data-lang="en">See production systems</span>
+          <span data-lang="es">Ver sistemas en producción</span>
+        </a>
+        <a href="https://github.com/luisholguindev0" target="_blank" rel="noopener" class="btn btn-secondary">GitHub</a>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-val">1,465+</div>
+          <div class="metric-lbl" data-lang="en">Automated tests in one zero-dep TS ops system</div>
+          <div class="metric-lbl" data-lang="es">Pruebas automatizadas en un sistema TS sin dependencias</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">$0.16</div>
+          <div class="metric-lbl" data-lang="en">Total AI cost to classify 1,561 operational emails</div>
+          <div class="metric-lbl" data-lang="es">Costo total de AI para clasificar 1,561 correos reales</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">200+</div>
+          <div class="metric-lbl" data-lang="en">API &amp; security checks on live Next.js + Postgres app</div>
+          <div class="metric-lbl" data-lang="es">Pruebas de API y seguridad en app Next.js + Postgres</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">EN / ES</div>
+          <div class="metric-lbl" data-lang="en">Bilingual · Logistics ops + full-stack AI builder</div>
+          <div class="metric-lbl" data-lang="es">Bilingüe · Operaciones logísticas + desarrollo AI</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORK -->
+    <section id="work">
+      <div class="section-tag" data-lang="en">Selected Systems</div>
+      <div class="section-tag" data-lang="es">Sistemas Construidos</div>
+      <h2 data-lang="en">Built on real operational pain, proven with numbers.</h2>
+      <h2 data-lang="es">Construidos sobre dolor operativo real, probados con números.</h2>
+      <p class="section-sub" data-lang="en">
+        All screenshots below use 100% synthetic demo data (<code>lakeline.example</code>). No client or employer data is ever exposed.
+      </p>
+      <p class="section-sub" data-lang="es">
+        Todas las capturas usan datos 100% sintéticos (<code>lakeline.example</code>). Nunca se expone información real de clientes ni empleadores.
+      </p>
+
+      <!-- Case 1 -->
+      <article class="case">
+        <div class="case-head">
+          <h3 data-lang="en">1. Operations Inbox &amp; Carrier-Sales Command Center</h3>
+          <h3 data-lang="es">1. Centro de Comando de Correos y Operaciones de Carga</h3>
+          <span class="pill">TypeScript · Node 22 · SQLite · Zero Deps</span>
+        </div>
+        <p data-lang="en">
+          An 8-screen operational command center for high-velocity freight desks (~300 shipments/month per coordinator). It triages inbound email, extracts structured load data from PDFs and screenshots, deduplicates carrier bids across channels, scores quotes against posted rates, and builds a self-improving facility memory — all derived from an append-only event log.
+        </p>
+        <p data-lang="es">
+          Centro de comando de 8 pantallas para mesas de operaciones de alta velocidad (~300 cargas/mes por coordinador). Clasifica correos entrantes, extrae datos estructurados de PDFs y capturas, deduplica ofertas de transportistas, evalúa tarifas contra el precio publicado y construye memoria de instalaciones — todo derivado de un log de eventos inmutable.
+        </p>
+
+        <div class="case-grid">
+          <div class="fact">
+            <strong>38,591 LOC · 1,465 tests</strong>
+            <span data-lang="en">Zero runtime dependencies (`node:http`, `node:sqlite`), 17 ADRs, enforced module boundaries.</span>
+            <span data-lang="es">Cero dependencias en ejecución (`node:http`, `node:sqlite`), 17 ADRs, límites de módulos verificados.</span>
+          </div>
+          <div class="fact">
+            <strong>98.3% classified for $0.16</strong>
+            <span data-lang="en">Free deterministic rules handle 86% in &lt;2s; cheap model sweeps the rest.</span>
+            <span data-lang="es">Reglas deterministas gratis resuelven el 86% en &lt;2s; un modelo económico cubre el resto.</span>
+          </div>
+          <div class="fact">
+            <strong>Built-in Precision Ledger</strong>
+            <span data-lang="en">Every machine suggestion is scored against the operator's later confirmation or override.</span>
+            <span data-lang="es">Cada sugerencia automática se evalúa contra la decisión final del operador.</span>
+          </div>
+        </div>
+
+        <div class="screens">
+          <div class="screen-frame">
+            <img src="assets/the-desk.png" alt="Operations command center desk view running on synthetic lakeline.example data" loading="lazy" />
+            <div class="screen-cap" data-lang="en">Synthetic demo (lakeline.example) — Action queue ranking every shipment blocked on a human decision, with pre-drafted replies.</div>
+            <div class="screen-cap" data-lang="es">Demo sintética (lakeline.example) — Cola de acción con cada carga esperando decisión humana y respuestas ya redactadas.</div>
+          </div>
+          <div class="screen-frame">
+            <img src="assets/carrier-bids.png" alt="Carrier bids comparison screen on synthetic data" loading="lazy" />
+            <div class="screen-cap" data-lang="en">Synthetic demo (lakeline.example) — Multi-channel bid deduplication and deterministic rate comparison.</div>
+            <div class="screen-cap" data-lang="es">Demo sintética (lakeline.example) — Deduplicación multicanal de ofertas y comparación determinista de tarifas.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Case 2 -->
+      <article class="case">
+        <div class="case-head">
+          <h3 data-lang="en">2. Real-Time Compliance &amp; Risk Alert Workspace</h3>
+          <h3 data-lang="es">2. Workspace de Alertas de Cumplimiento y Riesgo en Tiempo Real</h3>
+          <span class="pill">Next.js 15 · Neon Postgres · Vercel</span>
+        </div>
+        <p data-lang="en">
+          A live multi-user operational dashboard for logistics compliance teams managing carrier identity and security alerts. Features real-time two-way synchronization with an external compliance portal, structured escalation timers, follow-up tracking, conflict-safe concurrent editing, and full audit history.
+        </p>
+        <p data-lang="es">
+          Dashboard multiusuario en producción para equipos de cumplimiento logístico gestionando alertas de identidad y seguridad. Incluye sincronización bidireccional en tiempo real, temporizadores de escalación, seguimiento estructurado, edición concurrente sin conflictos e historial completo de auditoría.
+        </p>
+
+        <div class="case-grid">
+          <div class="fact">
+            <strong>~200 API &amp; Security Tests</strong>
+            <span data-lang="en">Bcrypt + JWT sessions, rate/lockout protection, strict CORS, optimistic concurrency (409).</span>
+            <span data-lang="es">Sesiones bcrypt + JWT, protección contra bloqueo abusivo, CORS estricto y concurrencia optimista (409).</span>
+          </div>
+          <div class="fact">
+            <strong>Staging → Release → Rollback</strong>
+            <span data-lang="en">Isolated staging DB, automated test gates, instant production rollback scripts.</span>
+            <span data-lang="es">Base de datos de staging aislada, pruebas obligatorias antes de liberar y rollback instantáneo.</span>
+          </div>
+          <div class="fact">
+            <strong>4ms Live Sync &amp; Resilience</strong>
+            <span data-lang="en">Indexed live fingerprint polling, local draft recovery on crash/disconnect, zero lost edits.</span>
+            <span data-lang="es">Polling indexado de 4ms, recuperación local de borradores ante desconexiones, cero datos perdidos.</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PRINCIPLES -->
+    <section id="principles">
+      <div class="section-tag" data-lang="en">How I Build</div>
+      <div class="section-tag" data-lang="es">Cómo Construyo</div>
+      <h2 data-lang="en">Four rules that keep AI reliable in real business operations.</h2>
+      <h2 data-lang="es">Cuatro reglas para que la AI sea confiable en operaciones reales.</h2>
+
+      <div class="rules-grid">
+        <div class="rule-card">
+          <div class="rule-num">01</div>
+          <h3 data-lang="en">Models read; code computes.</h3>
+          <h3 data-lang="es">Los modelos leen; el código calcula.</h3>
+          <p data-lang="en">LLMs extract text from messy emails and PDFs. All rates, margins, totals, and dates are computed deterministically in code.</p>
+          <p data-lang="es">Los LLMs extraen texto de correos y PDFs desordenados. Todas las tarifas, márgenes y fechas se calculan en código determinista.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-num">02</div>
+          <h3 data-lang="en">Unknown beats guessed.</h3>
+          <h3 data-lang="es">Vacío es mejor que inventado.</h3>
+          <p data-lang="en">When a document doesn't state a field, it comes back blank as a question — never hallucinated into a database or ERP.</p>
+          <p data-lang="es">Si un documento no trae un dato, regresa vacío como pregunta — nunca inventado dentro de tu base de datos o ERP.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-num">03</div>
+          <h3 data-lang="en">Software proposes; humans decide.</h3>
+          <h3 data-lang="es">El software propone; el humano decide.</h3>
+          <p data-lang="en">Irreversible actions — sending client emails, booking orders, closing risk alerts — stay one click behind human approval.</p>
+          <p data-lang="es">Las acciones irreversibles — enviar correos, crear órdenes, cerrar alertas — siempre esperan un clic de aprobación humana.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-num">04</div>
+          <h3 data-lang="en">Free rules first; AI last.</h3>
+          <h3 data-lang="es">Reglas gratis primero; AI al final.</h3>
+          <p data-lang="en">Deterministic rules and learned precedents handle 80%+ of volume at $0. Models run only where genuine ambiguity exists.</p>
+          <p data-lang="es">Reglas deterministas y precedentes resuelven más del 80% a costo $0. Los modelos corren solo donde hay ambigüedad real.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- OFFERS / HIRE -->
+    <section id="hire">
+      <div class="section-tag" data-lang="en">Work With Me</div>
+      <div class="section-tag" data-lang="es">Trabajemos Juntos</div>
+      <h2 data-lang="en">Two ways to put this to work for your team.</h2>
+      <h2 data-lang="es">Dos formas de poner esto a trabajar para tu equipo.</h2>
+
+      <div class="offers">
+        <div class="offer">
+          <div>
+            <h3 data-lang="en">Fixed-Scope AI Ops Build</h3>
+            <h3 data-lang="es">Herramienta AI a Precio Fijo</h3>
+            <div class="offer-price">$750 – $1,500 USD · 7–10 days</div>
+            <p data-lang="en">For small businesses, brokerages, and ops teams tired of manual inbox triage, PDF re-typing, or brittle spreadsheets.</p>
+            <p data-lang="es">Para empresas, brokerages y equipos operativos cansados de clasificar correos a mano, transcribir PDFs o usar Excel frágil.</p>
+            <ul>
+              <li data-lang="en">Inbox triage &amp; quote/order extraction agent</li>
+              <li data-lang="es">Agente de clasificación de correos y extracción de órdenes/cotizaciones</li>
+              <li data-lang="en">PDF / image document parser with human-review UI</li>
+              <li data-lang="es">Lector de PDFs/imágenes con interfaz de revisión humana</li>
+              <li data-lang="en">Custom internal operations or compliance dashboard</li>
+              <li data-lang="es">Dashboard interno de operaciones o cumplimiento a medida</li>
+              <li data-lang="en">Delivered with automated tests, clean docs &amp; full code ownership</li>
+              <li data-lang="es">Entregado con pruebas automatizadas, documentación y código 100% tuyo</li>
+            </ul>
+          </div>
+          <a href="mailto:luisholguindev@gmail.com?subject=AI%20Ops%20Build%20Inquiry" class="btn btn-primary">
+            <span data-lang="en">Email me your workflow</span>
+            <span data-lang="es">Envíame tu flujo por correo</span>
+          </a>
+        </div>
+
+        <div class="offer">
+          <div>
+            <h3 data-lang="en">Remote AI / Internal Tools Engineer</h3>
+            <h3 data-lang="es">Ingeniero Remoto de AI y Herramientas Internas</h3>
+            <div class="offer-price" data-lang="en">Full-time or Fractional · US Central Time</div>
+            <div class="offer-price" data-lang="es">Tiempo completo o fraccional · Horario US Central</div>
+            <p data-lang="en">For logistics-tech companies, freight brokerages, and SaaS teams who need a builder who understands both operations and production engineering.</p>
+            <p data-lang="es">Para empresas de logística-tech, brokerages y equipos SaaS que necesitan un constructor que entiende operaciones e ingeniería en producción.</p>
+            <ul>
+              <li data-lang="en">2+ years real US freight brokerage ops (McLeod, Highway, DAT, Parade)</li>
+              <li data-lang="es">2+ años en operaciones reales de freight en EE. UU. (McLeod, Highway, DAT, Parade)</li>
+              <li data-lang="en">TypeScript, Node.js, Next.js, Postgres, SQLite, AI agent pipelines</li>
+              <li data-lang="es">TypeScript, Node.js, Next.js, Postgres, SQLite y pipelines de agentes AI</li>
+              <li data-lang="en">Forward-deployed mindset: talk to ops, ship tested software fast</li>
+              <li data-lang="es">Mentalidad forward-deployed: entender la operación y entregar software probado rápido</li>
+            </ul>
+          </div>
+          <a href="mailto:luisholguindev@gmail.com?subject=Remote%20AI%20Engineer%20Role" class="btn btn-secondary">
+            <span data-lang="en">Schedule a 15-min intro</span>
+            <span data-lang="es">Agendar charla de 15 min</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>© 2026 Luis Holguin · Barranquilla, Colombia (US Central Time)</div>
+      <div class="links">
+        <a href="https://github.com/luisholguindev0" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:luisholguindev@gmail.com">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('langToggle');
+    btn.addEventListener('click', () => {
+      const isEs = document.body.classList.toggle('es');
+      btn.textContent = isEs ? 'EN' : 'ES';
+      document.documentElement.lang = isEs ? 'es' : 'en';
+    });
+  </script>
+</body>
+</html>
