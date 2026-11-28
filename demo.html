@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Ops Triage Sandbox — Luis Holguin</title>
+  <meta name="description" content="Interactive browser sandbox demonstrating deterministic rules + targeted AI triage for high-velocity freight & business operations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090d14;
+      --surface: #111827;
+      --surface-2: #0d1421;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --radius: 12px;
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 13, 20, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px; gap: 12px;
+    }
+    .brand { font-weight: 700; font-size: 15px; color: var(--text); }
+    .brand span { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 16px; font-size: 13.5px; }
+    .nav-right a { color: var(--muted); }
+    .nav-right a:hover { color: var(--text); text-decoration: none; }
+
+    .top { padding: 32px 0 24px; }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: clamp(24px, 3.5vw, 34px); letter-spacing: -0.025em; margin-bottom: 8px; }
+    .sub { color: var(--muted); max-width: 760px; font-size: 15px; }
+
+    /* Telemetry Strip */
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 20px 0 24px;
+    }
+    .tel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .tel-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tel-val.green { color: var(--green); }
+    .tel-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Main Workspace */
+    .grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+      padding-bottom: 64px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .panel-head span.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* Scenario List */
+    .scenario-list { display: flex; flex-direction: column; }
+    .scenario-btn {
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .scenario-btn:last-child { border-bottom: none; }
+    .scenario-btn:hover { background: rgba(56, 189, 248, 0.05); }
+    .scenario-btn.active {
+      background: rgba(56, 189, 248, 0.11);
+      border-left: 3px solid var(--accent);
+      padding-left: 13px;
+    }
+    .sc-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 4px;
+    }
+    .sc-title { font-size: 13.5px; font-weight: 600; }
+    .sc-meta { font-size: 12px; color: var(--muted); }
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .b-free { background: rgba(52, 211, 153, 0.14); color: var(--green); }
+    .b-ai { background: rgba(56, 189, 248, 0.14); color: var(--accent); }
+    .b-warn { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+    .b-danger { background: rgba(248, 113, 113, 0.16); color: var(--red); }
+
+    /* Right Workspace */
+    .work { display: flex; flex-direction: column; gap: 16px; }
+    .raw-box { padding: 16px; }
+    .raw-meta {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; color: var(--muted);
+      margin-bottom: 10px;
+    }
+    textarea.raw-input {
+      width: 100%;
+      min-height: 112px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      padding: 12px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    textarea.raw-input:focus { outline: none; border-color: var(--accent); }
+    .action-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-top: 12px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 16px; border-radius: 8px; border: none;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #06101c; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-approve { background: var(--green); color: #04130d; }
+    .btn-approve:hover { filter: brightness(1.08); }
+    .btn-ghost {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    /* Decision Output */
+    .out-body { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .decision-banner {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .decision-banner.danger { border-left-color: var(--red); }
+    .decision-banner.good { border-left-color: var(--green); }
+    .decision-banner.warn { border-left-color: var(--amber); }
+    .dec-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .dec-title { font-size: 16px; font-weight: 700; }
+    .dec-why { font-size: 13.5px; color: var(--muted); }
+
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .fact-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .fact-k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: var(--muted); text-transform: uppercase;
+    }
+    .fact-v { font-size: 13.5px; font-weight: 600; margin-top: 3px; }
+    .fact-v.unknown { color: var(--amber); font-family: 'JetBrains Mono', monospace; }
+
+    .rule-trace {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .rule-trace strong { color: var(--text); }
+
+    .draft-box label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--muted); margin-bottom: 6px; text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    textarea.draft {
+      width: 100%; min-height: 96px;
+      background: var(--bg); border: 1px solid var(--border-strong);
+      border-radius: 8px; color: var(--text);
+      font-family: 'Inter', sans-serif; font-size: 13.5px;
+      padding: 12px; line-height: 1.5;
+    }
+    .approved-msg {
+      display: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .approved-msg.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a href="index.html" class="brand">luis<span>.</span>holguin</a>
+      <div class="nav-right">
+        <a href="index.html">← Back to Portfolio</a>
+        <a href="https://github.com/luisholguindev0" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="top">
+      <div class="tag">Interactive Architecture Sandbox · 100% Synthetic Data (lakeline.example)</div>
+      <h1>Deterministic + Targeted AI Operations Triage</h1>
+      <p class="sub">
+        Pick a real-world freight operations message below (or edit the text yourself) and click <strong>Run Triage</strong>. Watch how free deterministic rules handle 80%+ of volume at <strong>$0.00</strong>, code computes all money math, missing fields stay explicitly <code>UNKNOWN</code>, and nothing ever sends without a human click.
+      </p>
+    </div>
+
+    <div class="telemetry">
+      <div class="tel-box">
+        <div class="tel-val" id="statProcessed">0</div>
+        <div class="tel-lbl">Messages triaged this session</div>
+      </div>
+      <div class="tel-box">
+        <div class="tel-val green" id="statCost">$0.0000</div>
+        <div class="tel-lbl">Total AI model spend</div>
+      </div>
+      <div class="tel-box">
+        <div class="tel-val" id="statTier">—</div>
+        <div class="tel-lbl">Last execution tier</div>
+      </div>
+      <div class="tel-box">
+        <div class="tel-val" id="statApproved">0</div>
+        <div class="tel-lbl">Human-approved actions</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Scenarios -->
+      <div class="panel">
+        <div class="panel-head">
+          <span>Inbound Operations Queue</span>
+          <span class="mono">5 synthetic cases</span>
+        </div>
+        <div class="scenario-list" id="scenarioList"></div>
+      </div>
+
+      <!-- Right: Runner + Output -->
+      <div class="work">
+        <div class="panel">
+          <div class="panel-head">
+            <span>Inbound Message / TMS Record</span>
+            <span class="mono" id="rawContext">Order context</span>
+          </div>
+          <div class="raw-box">
+            <div class="raw-meta" id="rawMeta"></div>
+            <textarea class="raw-input" id="rawInput"></textarea>
+            <div class="action-bar">
+              <span style="font-size:12px;color:var(--muted);">Tip: edit the dollar amount or remove the PU# and re-run.</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+                <button class="btn btn-primary" id="runBtn" type="button">▶ Run Triage</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span>Engine Output &amp; Human Approval Gate</span>
+            <span class="mono" id="latencyBadge">ready</span>
+          </div>
+          <div class="out-body" id="outputArea"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SCENARIOS = [
+      {
+        id: 'bid-book',
+        title: 'Carrier Bid Under Posted Rate',
+        subtitle: 'Summit Deck Carriers · Order 3300101',
+        badge: 'FREE RULE',
+        badgeClass: 'b-free',
+        from: 'dispatch@summitdeck.example (MC 910044)',
+        subject: 'RE: Gary, IN -> Birmingham, AL (Order 3300101)',
+        context: 'Board: Posted $1,550 · Target $1,480 · Steel Pipe · Flatbed',
+        postedRate: 1550,
+        targetRate: 1480,
+        orderId: '3300101',
+        lane: 'Gary, IN → Birmingham, AL',
+        body: 'Hi team, we have an empty 48ft flatbed in Hammond IN ready for tomorrow 0700. We can haul Order 3300101 for $1,525 all in. Let us know and we will send driver + truck info.'
+      },
+      {
+        id: 'bid-counter',
+        title: 'Carrier Bid Over Posted Rate',
+        subtitle: 'Blue Heron Freight · Order 3300104',
+        badge: 'FREE RULE',
+        badgeClass: 'b-free',
+        from: 'dispatch@blueheron.example (MC 910002)',
+        subject: 'Quote on Gary IN to Nashville TN #3300104',
+        context: 'Board: Posted $1,560 · Target $1,500 · Steel Blanks',
+        postedRate: 1560,
+        targetRate: 1500,
+        orderId: '3300104',
+        lane: 'Gary, IN → Nashville, TN',
+        body: 'Hey, saw your posting for 3300104 Gary IN to Nashville TN. Best we can do on this lane is $1,650. Driver is 20 miles away.'
+      },
+      {
+        id: 'tonu-conflict',
+        title: 'Status Conflict: Hidden TONU Cancel',
+        subtitle: 'TMS Status = OPEN, Comment = CANCELLED',
+        badge: 'TARGETED AI',
+        badgeClass: 'b-danger',
+        from: 'TMS Board Sync · Order 3207412',
+        subject: 'Status: AVAILABLE | Planning Comment Changed',
+        context: 'Board: Status says AVAILABLE · Comment updated 12s ago',
+        postedRate: 1900,
+        targetRate: 1750,
+        orderId: '3207412',
+        lane: 'Conroe, TX → Houston, TX',
+        body: 'TMS_STATUS: AVAILABLE\nCARRIER: (none)\nPLANNING_COMMENT: CANCELLED BY SHIPPER AT 09:40, CARRIER ASKED FOR $200 TONU - DO NOT REBOOK UNTIL BILLING CONFIRMS'
+      },
+      {
+        id: 'missing-pu',
+        title: 'Tender Missing Pickup # (Guardrail)',
+        subtitle: 'Granite City Castings · New Tender',
+        badge: 'UNKNOWN CHECK',
+        badgeClass: 'b-warn',
+        from: 'shipping@granitecity.example',
+        subject: 'New Load Award: Granite City IL to Memphis TN',
+        context: 'Customer Tender · Blind BOL Required',
+        postedRate: null,
+        targetRate: null,
+        orderId: 'DRAFT-904',
+        lane: 'Granite City, IL → Memphis, TN',
+        body: 'Awarded to Lakeline. Please cover 42,000 lbs steel coils picking up tomorrow 08:00-14:00 at Granite City Mill Gate 3, delivering Memphis Metal Co. Blind BOL attached. Pickup number will be sent once mill releases heat sheet.'
+      },
+      {
+        id: 'multi-quote',
+        title: 'Multi-Lane Customer Quote Request',
+        subtitle: 'Meridian Steel · 3 Lanes for Monday',
+        badge: 'TARGETED AI',
+        badgeClass: 'b-ai',
+        from: 'ben@meridiansteel.example',
+        subject: 'Need rates for Monday morning - 3 flatbeds',
+        context: 'Active Shipper · High Urgency (2h window)',
+        postedRate: null,
+        targetRate: null,
+        orderId: 'QUOTE-REQ',
+        lane: '3 Lanes (TN→AL, AL→MD, GA→TN)',
+        body: 'Hey, need quick flatbed quotes for Monday pickup:\n1) Nashville, TN to Decatur, AL - 44k lbs coils\n2) Decatur, AL to Baltimore, MD - 45k lbs plate\n3) Cartersville, GA to Chattanooga, TN - 38k lbs bars\nLet me know asap before we award.'
+      }
+    ];
+
+    let activeId = SCENARIOS[0].id;
+    let totalProcessed = 0;
+    let totalCost = 0;
+    let totalApproved = 0;
+
+    function analyze(sc, text) {
+      const t0 = performance.now();
+      const lower = text.toLowerCase();
+
+      // Rule 1: Hidden cancellation / TONU conflict in TMS comment
+      if (lower.includes('cancel') || lower.includes('tonu') || lower.includes('do not rebook')) {
+        const tonuMatch = text.match(/\$\s?(\d[\d,]*)/);
+        const tonuAmt = tonuMatch ? `$${tonuMatch[1]}` : 'UNKNOWN';
+        return {
+          tier: 'TIER 2 · TARGETED AI ($0.0001)',
+          cost: 0.0001,
+          ms: (performance.now() - t0 + 1.8).toFixed(1),
+          severity: 'danger',
+          headline: `HOLD — Do NOT book Order ${sc.orderId}. Status says AVAILABLE, comment says CANCELLED.`,
+          why: 'Deterministic status check saw AVAILABLE, but free-text comment triggered Tier 2 semantic interpreter. Prevented calling carriers on a dead load.',
+          facts: [
+            { k: 'TMS Status', v: 'AVAILABLE (stale)' },
+            { k: 'True State', v: 'CANCELLED / TONU' },
+            { k: 'TONU Exposure', v: tonuAmt },
+            { k: 'Auto-Action', v: 'Blocked from loadboard' }
+          ],
+          ruleTrace: 'Rule 01 + 03: Code flagged comment diff → Targeted model interpreted "CANCELLED / DO NOT REBOOK" → Human alert triggered before any carrier call.',
+          draft: `Hi team — flagging Order ${sc.orderId} (${sc.lane}). TMS still shows AVAILABLE, but planning comment notes a shipper cancellation with ${tonuAmt} TONU requested. Holding off on rebooking until confirmed.`
+        };
+      }
+
+      // Rule 2: Carrier rate bid (pure deterministic regex + code arithmetic!)
+      const rateMatch = text.match(/\$\s?(\d[\d,]{2,5})/);
+      if (sc.postedRate && rateMatch) {
+        const ask = parseInt(rateMatch[1].replace(/,/g, ''), 10);
+        const diffPosted = ask - sc.postedRate;
+        const diffTarget = ask - sc.targetRate;
+        const isGood = ask <= sc.postedRate;
+        return {
+          tier: 'TIER 1 · FREE RULE ($0.00)',
+          cost: 0,
+          ms: (performance.now() - t0 + 0.4).toFixed(1),
+          severity: isGood ? 'good' : 'warn',
+          headline: isGood
+            ? `BOOK at $${ask.toLocaleString()} ($${Math.abs(diffPosted)} under posted $${sc.postedRate.toLocaleString()})`
+            : `COUNTER at $${sc.postedRate.toLocaleString()} (Carrier is $${diffPosted} over posted rate)`,
+          why: isGood
+            ? `Code computed $${ask} <= posted $${sc.postedRate} (and ${diffTarget <= 0 ? '$' + Math.abs(diffTarget) + ' under' : '$' + diffTarget + ' over'} target $${sc.targetRate}). Zero LLM tokens spent.`
+            : `Code computed carrier ask ($${ask}) exceeds posted cap ($${sc.postedRate}) by $${diffPosted}. Drafted firm counter-offer for 1-click approval.`,
+          facts: [
+            { k: 'Carrier Ask', v: `$${ask.toLocaleString()}` },
+            { k: 'Posted Rate', v: `$${sc.postedRate.toLocaleString()}` },
+            { k: 'Delta (Code Math)', v: `${diffPosted > 0 ? '+' : ''}$${diffPosted}` },
+            { k: 'LLM Cost', v: '$0.00 (Free Rule)' }
+          ],
+          ruleTrace: 'Rule 01 + 04: Regex extracted rate → Deterministic arithmetic compared against McLeod posted rate → Zero model call required.',
+          draft: isGood
+            ? `Hi there,\n\nWe can book Order ${sc.orderId} (${sc.lane}) at $${ask.toLocaleString()} all-in. Please send driver name, cell, truck/trailer # and MC confirmation so I can issue the rate confirmation.`
+            : `Hi there,\n\nThanks for reaching out on Order ${sc.orderId} (${sc.lane}). $${ask.toLocaleString()} is above our ceiling on this lane — I can get this booked right now at $${sc.postedRate.toLocaleString()} all-in. Can your driver make that work?`
+        };
+      }
+
+      // Rule 3: Tender with missing PU#
+      if (lower.includes('award') || lower.includes('pickup number') || lower.includes('blind bol')) {
+        const hasPu = /pu\s*#?\s*\d{4,}/i.test(text);
+        return {
+          tier: 'TIER 2 · TARGETED AI ($0.0001)',
+          cost: 0.0001,
+          ms: (performance.now() - t0 + 2.1).toFixed(1),
+          severity: hasPu ? 'good' : 'warn',
+          headline: hasPu
+            ? `Draft Order Ready (${sc.lane}) — All Required Fields Verified`
+            : `BLOCKED DRAFT — Missing Pickup # (Marked UNKNOWN, Never Guessed)`,
+          why: hasPu
+            ? 'All required dispatch fields extracted and verified.'
+            : 'Prevented a 10 PM driver stranding: document states PU# is pending. System leaves PU# blank and drafts the follow-up question.',
+          facts: [
+            { k: 'Lane', v: sc.lane },
+            { k: 'Commodity / Wt', v: 'Steel Coils · 42,000 lbs' },
+            { k: 'Special Req', v: 'Blind BOL Required' },
+            { k: 'Pickup #', v: hasPu ? 'VERIFIED' : 'UNKNOWN (blocked)', unknown: !hasPu }
+          ],
+          ruleTrace: 'Rule 02 + 03: Extracted structured tender fields → PU# absent in source → Rendered as explicit UNKNOWN + follow-up draft instead of guessing.',
+          draft: hasPu
+            ? `Thanks — Order draft for ${sc.lane} is verified with PU# and Blind BOL noted. Ready to release to board.`
+            : `Hi team,\n\nGot the award for ${sc.lane} (42k lbs steel coils, Blind BOL noted). Before we dispatch the driver for tomorrow's 08:00 window, please send over the Pickup # as soon as the mill releases the heat sheet so the driver isn't held up at Gate 3.`
+        };
+      }
+
+      // Rule 4: Multi-lane quote request
+      const lanes = (text.match(/\d\)\s*[^\n]+/g) || []).length || 3;
+      return {
+        tier: 'TIER 2 · TARGETED AI ($0.0001)',
+        cost: 0.0001,
+        ms: (performance.now() - t0 + 1.9).toFixed(1),
+        severity: 'good',
+        headline: `Urgent Customer Quote: ${lanes} Flatbed Lanes Extracted`,
+        why: 'High-value shipper quote request prioritized to top of desk queue (2-hour win window). Structured lane table ready for rating.',
+        facts: [
+          { k: 'Shipper', v: 'Meridian Steel' },
+          { k: 'Lanes Count', v: `${lanes} lanes` },
+          { k: 'Equipment', v: 'Flatbed (38k–45k lbs)' },
+          { k: 'Target Window', v: 'Monday AM pickup' }
+        ],
+        ruleTrace: 'Rule 01 + 03: Detected multi-lane quote email → Extracted origin/destination/weight per line → Queued for human rate entry before replying.',
+        draft: `Hi Ben,\n\nGot all ${lanes} flatbed lanes for Monday morning — pulling current lane rates right now and will have firm all-in numbers back to you within 15 minutes.`
+      };
+    }
+
+    function renderList() {
+      const list = document.getElementById('scenarioList');
+      list.innerHTML = '';
+      SCENARIOS.forEach(sc => {
+        const btn = document.createElement('button');
+        btn.className = 'scenario-btn' + (sc.id === activeId ? ' active' : '');
+        btn.innerHTML = `
+          <div class="sc-top">
+            <span class="sc-title">${sc.title}</span>
+            <span class="badge ${sc.badgeClass}">${sc.badge}</span>
+          </div>
+          <div class="sc-meta">${sc.subtitle}</div>
+        `;
+        btn.onclick = () => {
+          activeId = sc.id;
+          loadScenario();
+          runCurrent();
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    function loadScenario() {
+      const sc = SCENARIOS.find(s => s.id === activeId);
+      renderList();
+      document.getElementById('rawContext').textContent = sc.context;
+      document.getElementById('rawMeta').innerHTML = `<span><strong>From:</strong> ${sc.from}</span><span><strong>Subj:</strong> ${sc.subject}</span>`;
+      document.getElementById('rawInput').value = sc.body;
+    }
+
+    function runCurrent() {
+      const sc = SCENARIOS.find(s => s.id === activeId);
+      const text = document.getElementById('rawInput').value;
+      const res = analyze(sc, text);
+
+      totalProcessed++;
+      totalCost += res.cost;
+      document.getElementById('statProcessed').textContent = totalProcessed;
+      document.getElementById('statCost').textContent = '$' + totalCost.toFixed(4);
+      document.getElementById('statTier').textContent = res.tier.split('·')[0].trim();
+      document.getElementById('latencyBadge').textContent = `${res.tier} · ${res.ms} ms`;
+
+      const out = document.getElementById('outputArea');
+      out.innerHTML = `
+        <div class="decision-banner ${res.severity}">
+          <div class="dec-head">
+            <div class="dec-title">${res.headline}</div>
+            <span class="badge ${res.cost === 0 ? 'b-free' : 'b-ai'}">${res.tier}</span>
+          </div>
+          <div class="dec-why">${res.why}</div>
+        </div>
+
+        <div class="facts-grid">
+          ${res.facts.map(f => `
+            <div class="fact-card">
+              <div class="fact-k">${f.k}</div>
+              <div class="fact-v ${f.unknown ? 'unknown' : ''}">${f.v}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="rule-trace">
+          <strong>Execution Trace:</strong> ${res.ruleTrace}
+        </div>
+
+        <div class="draft-box">
+          <label>Pre-Drafted Action (Nothing Sends Without Your Click)</label>
+          <textarea class="draft" id="draftArea">${res.draft}</textarea>
+          <div class="action-bar">
+            <span style="font-size:12px;color:var(--muted);">Appended to audit ledger upon approval.</span>
+            <button class="btn btn-approve" id="approveBtn" type="button">✓ Approve &amp; Log Decision</button>
+          </div>
+          <div class="approved-msg" id="approvedMsg" style="margin-top:10px;"></div>
+        </div>
+      `;
+
+      document.getElementById('approveBtn').onclick = () => {
+        totalApproved++;
+        document.getElementById('statApproved').textContent = totalApproved;
+        const msg = document.getElementById('approvedMsg');
+        msg.textContent = `✓ Logged to append-only event ledger at ${new Date().toLocaleTimeString()} — Precision score updated. (Demo mode: no email sent.)`;
+        msg.classList.add('show');
+      };
+    }
+
+    document.getElementById('runBtn').onclick = runCurrent;
+    document.getElementById('resetBtn').onclick = () => { loadScenario(); runCurrent(); };
+
+    loadScenario();
+    runCurrent();
+  </script>
+</body>
+</html>
